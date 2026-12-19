@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt khai báo sản phẩm</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#d9dde3; --accent:#1f6feb;
+          --ok:#127a3e; --okbg:#e7f6ed; --warn:#8a5a00; --warnbg:#fff6df; --err:#b42318; --errbg:#fdecea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:#16202e; color:#fff; padding:12px 16px; } header h1 { font-size:17px; margin:0; font-weight:600; }
+  main { max-width:960px; margin:0 auto; padding:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  label { display:block; font-weight:600; margin:10px 0 4px; font-size:14px; }
+  .hint { color:var(--muted); font-size:13px; font-weight:400; }
+  input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:7px; font:inherit; }
+  textarea { min-height:70px; }
+  .btn { background:var(--accent); color:#fff; border:0; padding:10px 18px; border-radius:7px; font:inherit; font-weight:600; cursor:pointer; }
+  .btn.ok { background:var(--ok); } .btn.no { background:#fff; color:var(--err); border:1px solid var(--err); }
+  .btn:disabled { opacity:.5; }
+  .box { border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px; }
+  .box.ok { background:var(--okbg); color:var(--ok); } .box.warn { background:var(--warnbg); color:var(--warn); }
+  .box.err { background:var(--errbg); color:var(--err); } .box ul { margin:4px 0 0; padding-left:18px; }
+  dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:4px 14px; margin:0; }
+  dt { color:var(--muted); font-size:13px; } dd { margin:0 0 6px; font-weight:600; word-break:break-word; }
+  .gallery { display:flex; flex-wrap:wrap; gap:10px; }
+  .gallery figure { margin:0; width:150px; } .gallery img { width:150px; height:150px; object-fit:cover; border-radius:7px; border:1px solid var(--line); cursor:zoom-in; background:#eef0f3; }
+  .gallery figcaption { font-size:12px; color:var(--muted); text-align:center; }
+  table { border-collapse:collapse; font-size:13px; } th, td { border:1px solid var(--line); padding:5px 7px; text-align:center; white-space:nowrap; }
+  th { background:#eef0f3; } .tablewrap { overflow-x:auto; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; } @media (max-width:640px){ .grid2 { grid-template-columns:1fr; } }
+  pre { white-space:pre-wrap; background:#f7f8fa; padding:10px; border-radius:7px; font-size:13px; max-height:260px; overflow:auto; }
+  .hidden { display:none !important; }
+  #zoom { position:fixed; inset:0; background:rgba(0,0,0,.85); display:grid; place-items:center; z-index:9; }
+  #zoom img { max-width:96vw; max-height:94vh; }
+</style>
+</head>
+<body>
+<header><h1>Duyệt khai báo sản phẩm</h1></header>
+<main>
+  <section id="loginView" class="card hidden">
+    <h2>Mật khẩu duyệt</h2>
+    <input id="pass" type="password"><div id="lgMsg"></div>
+    <p><button class="btn" id="lgBtn">Mở</button></p>
+  </section>
+  <div id="view" class="hidden"></div>
+</main>
+<div id="zoom" class="hidden"></div>
+<script>
+const $ = id => document.getElementById(id);
+const subId = location.pathname.split("/").pop();
+const COLS = [["size","Size"],["chieu_cao_min","Cao min"],["chieu_cao_max","Cao max"],["can_nang_min","Nặng min"],
+  ["can_nang_max","Nặng max"],["vong_nguc","Vòng ngực"],["vong_eo","Vòng eo"],["vong_hong","Vòng hông"],["dai_ao","Dài áo"],
+  ["rong_vai","Rộng vai"],["dai_tay","Dài tay"],["dai_quan","Dài quần"],["rong_ong_quan","Rộng ống"],["dai_vay","Dài váy"]];
+const STATUS = {cho_duyet:"Chờ duyệt", da_duyet:"Đã duyệt", tu_choi:"Đã từ chối", dang_kiem:"Agent đang kiểm tra", dang_ghi:"Đang lưu", can_sua:"Chờ nhân viên sửa", thay_the:"Nhân viên đã gửi lại"};
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function box(kind, title, items){ return `<div class="box ${kind}">${esc(title)}${items&&items.length?"<ul>"+items.map(i=>`<li>${esc(i)}</li>`).join("")+"</ul>":""}</div>`; }
+async function api(path, opts={}){
+  const r = await fetch(path, {...opts, headers:{"Content-Type":"application/json","X-Token":localStorage.kb_admin||""}});
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401 && path !== "/khai-bao/api/admin") { localStorage.removeItem("kb_admin"); start(); throw new Error("Đăng nhập lại."); }
+  if (!r.ok) throw new Error((d && d.detail) || `Lỗi máy chủ (${r.status})`);
+  return d;
+}
+function img(rel){ const [, folder, name] = rel.split("/"); return `/khai-bao/anh/${folder}/${name}?k=${encodeURIComponent(localStorage.kb_admin)}`; }
+function fig(rel, cap){ return rel ? `<figure><img src="${img(rel)}" alt=""><figcaption>${esc(cap)}</figcaption></figure>` : ""; }
+
+$("lgBtn").onclick = async () => {
+  try { const d = await api("/khai-bao/api/admin", {method:"POST", body:JSON.stringify({password:$("pass").value})});
+        localStorage.kb_admin = d.token; start(); }
+  catch(e) { $("lgMsg").innerHTML = box("err", e.message); }
+};
+$("pass").addEventListener("keydown", e => { if (e.key === "Enter") $("lgBtn").click(); });
+$("zoom").onclick = () => $("zoom").classList.add("hidden");
+
+async function start(){
+  const logged = !!localStorage.kb_admin;
+  $("loginView").classList.toggle("hidden", logged); $("view").classList.toggle("hidden", !logged);
+  if (!logged) return;
+  let s; try { s = await api(`/khai-bao/api/duyet/${subId}`); } catch(e) { $("view").innerHTML = box("err", e.message); return; }
+  render(s);
+}
+
+function render(s){
+  const d = s.data, f = d.files, t = d.thai || {}, pending = s.status === "cho_duyet" || s.status === "can_sua", ag = d.agent || {};
+  const colors = [...new Set(f.colors.map(c => c.color))];
+  let h = `<section class="card"><h2>#${s.id} — ${esc(s.ma_sp)} · ${s.is_new ? "MÃ MỚI" : "Bộ ảnh cho bài viết mới (mã đã có)"}</h2>
+    <dl><div><dt>Page</dt><dd>${esc(s.page_name)}</dd></div><div><dt>Người khai</dt><dd>${esc(s.staff)}</dd></div>
+    <div><dt>Lúc</dt><dd>${esc(s.at.slice(0,16).replace("T"," "))} UTC</dd></div><div><dt>Trạng thái</dt><dd>${STATUS[s.status]||s.status}</dd></div>
+    <div><dt>Giá 1 cái (page này)</dt><dd>${d.price} baht <span class="hint">POS ${d.pos.price}</span></dd></div>
+    <div><dt>Bài viết / QC</dt><dd>${esc(d.post_ids.concat(d.ad_ids).join(", "))}</dd></div>
+    <div><dt>Màu POS</dt><dd>${esc(d.pos.colors.join(", "))}</dd></div><div><dt>Màu có ảnh</dt><dd>${esc(colors.join(", "))}</dd></div>
+    <div><dt>Báo giá</dt><dd>${f.combined && d.quote_combined ? "ảnh tổng hợp" : "từng ảnh màu"}</dd></div>
+    <div><dt>Màu bán chạy</dt><dd>${esc(d.best_colors.join(", ") || "—")}</dd></div></dl>
+    ${d.warnings.length ? box("warn", "Cảnh báo của máy:", d.warnings) : ""}
+    ${(ag.loi||[]).length ? box("err", "Agent báo lỗi:", ag.loi) : ""}${(ag.chu||[]).length ? box("warn", "Agent chuyển anh xem:", ag.chu) : ""}
+    ${(ag.ghi_chu||[]).length ? box("warn", "Agent ghi chú:", ag.ghi_chu) : ""}
+    ${d.khieu_nai ? box("warn", `${d.khieu_nai.staff} nói khai đúng: ${d.khieu_nai.reason}`) : ""}
+    ${!pending && s.note ? `<pre>${esc(s.note)}</pre>` : ""}</section>`;
+  h += `<section class="card"><h2>Ảnh</h2><div class="gallery">
+    ${fig(f.combined, "Tổng hợp")}${f.colors.map(c => fig(c.file, "Màu " + c.color)).join("")}${fig(f.back, "Mặt sau")}
+    ${fig(f.size_send, "Bảng size gửi khách")}${fig(f.size_info, "Bảng size lấy thông tin")}${(f.feedback||[]).map((x,i) => fig(x, "Feedback " + (i+1))).join("")}</div></section>`;
+  if (d.size_rows.length) {
+    const used = COLS.filter(c => d.size_rows.some(r => r[c[0]]));
+    h += `<section class="card"><h2>Bảng size (${esc(d.size_unit)})${s.is_new ? "" : " — sẽ THAY bảng size cũ"}</h2>
+      ${d.size_note ? box("warn", "AI ghi chú: " + d.size_note) : ""}
+      <div class="tablewrap"><table><tr>${used.map(c => `<th>${c[1]}</th>`).join("")}</tr>
+      ${d.size_rows.map(r => `<tr>${used.map(c => `<td>${esc(r[c[0]])}</td>`).join("")}</tr>`).join("")}</table></div></section>`;
+  }
+  if (s.is_new) {
+    const dis = pending ? "" : "disabled";
+    h += `<section class="card"><h2>Thông tin tiếng Thái cho bot <span class="hint">(AI viết từ mô tả POS — sửa nếu cần)</span></h2>
+      <div class="grid2"><div><label>Tên sản phẩm (ten_thai)</label><input id="t_ten_thai" ${dis} value="${esc(t.ten_thai)}"></div>
+      <div class="grid2"><div><label>Giới tính</label><select id="t_gioi_tinh" ${dis}>${["nu","nam"].map(x=>`<option ${t.gioi_tinh===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div><label>Loại</label><select id="t_loai" ${dis}>${["ao","quan","vay","bo"].map(x=>`<option ${t.loai===x?"selected":""}>${x}</option>`).join("")}</select></div></div></div>
+      <label>Chất liệu (chat_lieu_thai)</label><input id="t_chat_lieu_thai" ${dis} value="${esc(t.chat_lieu_thai)}">
+      <label>Điểm bán (diem_ban_thai)</label><textarea id="t_diem_ban_thai" ${dis}>${esc(t.diem_ban_thai)}</textarea>
+      <label>Mặt sau (mo_ta_mat_sau)</label><textarea id="t_mo_ta_mat_sau" ${dis} style="min-height:44px">${esc(t.mo_ta_mat_sau)}</textarea>
+      <label>Lưu ý tư vấn (thêm vào mo_ta_anh dạng "กฎของร้าน: …")</label><textarea id="t_luu_y_tu_van" ${dis}>${esc(t.luu_y_tu_van)}</textarea>
+      <label>Tên màu tiếng Thái</label><div class="grid2">${colors.map(c => `<div class="grid2" style="grid-template-columns:60px 1fr;align-items:center"><b>${esc(c)}</b><input data-color="${esc(c)}" ${dis} value="${esc((d.ten_mau||{})[c]||"")}"></div>`).join("")}</div>
+      <details style="margin-top:10px"><summary class="hint">Mô tả gốc trên POS</summary><pre>${esc(d.pos.note)}</pre></details></section>`;
+  }
+  if (pending) {
+    h += `<section class="card"><div id="msg"></div>
+      <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ok" id="okBtn">Duyệt — bot dùng ngay</button>
+      <button class="btn no" id="noBtn">Từ chối</button></p>
+      <div id="rejectBox" class="hidden"><label>Lý do từ chối (nhân viên sẽ thấy)</label><textarea id="reason"></textarea>
+      <p><button class="btn no" id="noSend">Gửi từ chối</button></p></div></section>`;
+  }
+  $("view").innerHTML = h;
+  document.querySelectorAll(".gallery img").forEach(i => i.onclick = () => { $("zoom").innerHTML = `<img src="${i.src}">`; $("zoom").classList.remove("hidden"); });
+  if (!pending) return;
+  $("noBtn").onclick = () => $("rejectBox").classList.toggle("hidden");
+  $("noSend").onclick = () => act({action:"reject", reason:$("reason").value});
+  $("okBtn").onclick = () => {
+    const body = {action:"approve"};
+    if (s.is_new) {
+      body.thai = {}; ["ten_thai","gioi_tinh","loai","chat_lieu_thai","diem_ban_thai","mo_ta_mat_sau","luu_y_tu_van"].forEach(k => body.thai[k] = $("t_" + k).value);
+      body.ten_mau = {}; document.querySelectorAll("[data-color]").forEach(i => body.ten_mau[i.dataset.color] = i.value);
+    }
+    act(body);
+  };
+}
+async function act(body){
+  document.querySelectorAll("#view .btn").forEach(b => b.disabled = true);
+  $("msg").innerHTML = box("warn", body.action === "approve" ? "Đang ghi vào Sheet…" : "Đang gửi…");
+  try {
+    const d = await api(`/khai-bao/api/duyet/${subId}`, {method:"POST", body:JSON.stringify(body)});
+    $("msg").innerHTML = d.status === "da_duyet" ? box("ok", "Đã duyệt. Bot dùng từ bây giờ.", d.done) : box("ok", "Đã từ chối.");
+    setTimeout(start, 1500);
+  } catch(e) {
+    $("msg").innerHTML = box("err", e.message);
+    document.querySelectorAll("#view .btn").forEach(b => b.disabled = false);
+  }
+}
+start();
+</script>
+</body>
+</html>

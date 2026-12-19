@@ -1,0 +1,17 @@
+# Bí mật — KHÔNG BAO GIỜ commit
+.env
+*.env
+!.env.example
+**/service-account*.json
+**/credentials*.json
+
+# Dữ liệu chạy (log, SQLite)
+salebot/data/*
+!salebot/data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+salebot/browser-profile/

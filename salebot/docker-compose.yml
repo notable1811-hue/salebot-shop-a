@@ -1,0 +1,42 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./secrets:/app/secrets:ro
+    expose:
+      - "8000"
+
+  # Chrome thật + noVNC + dịch vụ gửi tin dự phòng khi API bị Facebook chặn
+  browser:
+    build: ./browser
+    restart: unless-stopped
+    env_file: .env
+    shm_size: "1gb"
+    mem_limit: 2g
+    volumes:
+      - ./browser-profile:/profile
+      - ./data:/data
+    expose:
+      - "6080"
+      - "9000"
+
+  caddy:
+    image: caddy:2.8.4
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  caddy_data:
+  caddy_config:

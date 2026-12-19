@@ -1,0 +1,15 @@
+# Caddy tự xin chứng chỉ HTTPS cho tên miền trong biến DOMAIN (.env)
+{$DOMAIN} {
+	# Màn hình trình duyệt (noVNC) để đăng nhập nick phụ — đường dẫn bí mật VNC_PATH + mật khẩu VNC
+	handle_path /{$VNC_PATH:vnc-chua-dat}/* {
+		reverse_proxy browser:6080
+	}
+	handle {
+		# Bot đang khởi động lại (cập nhật) → giữ request tối đa 4 giây chờ bot lên, thay vì trả lỗi 502 ngay.
+		# Pancake yêu cầu trả 200 trong ≤ 5 giây (cảnh báo 8/12).
+		reverse_proxy api:8000 {
+			lb_try_duration 4s
+			lb_try_interval 250ms
+		}
+	}
+}

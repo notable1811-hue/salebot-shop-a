@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khai báo sản phẩm cho bot</title>
+<style>
+  :root { --bg:#f3f5f8; --card:#fff; --ink:#1d2430; --muted:#5f6b7c; --line:#d9dde3; --accent:#1f6feb; --head:#16202e;
+          --ok:#127a3e; --okbg:#e7f6ed; --warn:#8a5a00; --warnbg:#fff6df; --err:#b42318; --errbg:#fdecea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 14px; }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  header { background:var(--head); color:#fff; position:sticky; top:0; z-index:5; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:10px; padding-bottom:6px; }
+  .top h1 { font-size:16px; margin:0; font-weight:600; }
+  .who { font-size:13px; color:#c9d3e0; display:flex; gap:10px; align-items:center; }
+  .who button { background:transparent; color:#c9d3e0; border:1px solid #3a4658; padding:3px 9px; border-radius:6px; font-size:13px; }
+  .tabs { display:flex; gap:4px; }
+  .tabs button { flex:1; background:transparent; color:#c9d3e0; border:0; padding:10px 6px; font-weight:600; border-radius:8px 8px 0 0; white-space:nowrap; }
+  .tabs button:hover { background:#223049; }
+  .tabs button[aria-selected=true] { background:var(--bg); color:var(--ink); }
+  .tabs button:focus-visible { outline-color:#fff; outline-offset:-3px; }
+  .tabs .long { display:inline; } @media (max-width:480px) { .tabs .long { display:none; } }
+  .tabs button[data-tab=ganday]::first-letter { text-transform:uppercase; }
+  .badge { background:var(--err); color:#fff; border-radius:10px; font-size:12px; padding:0 7px; margin-left:4px; }
+
+  main.wrap { padding-top:14px; padding-bottom:24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label, .lb { display:block; font-weight:600; margin:0 0 4px; font-size:14px; }
+  .hint { color:var(--muted); font-size:13px; font-weight:400; }
+  input[type=text], input[type=number], input[type=search], select, textarea {
+    width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:7px; font:inherit; background:#fff; color:inherit; }
+  textarea { min-height:60px; display:block; }
+  .btn { background:var(--accent); color:#fff; border:1px solid var(--accent); padding:8px 16px; border-radius:7px; font-weight:600; white-space:nowrap; }
+  .btn.ghost { background:#fff; color:var(--accent); }
+  .btn.small { padding:4px 10px; font-size:13px; }
+  .btn.danger { background:#fff; color:var(--err); border-color:var(--err); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:8px; align-items:center; } .grow { flex:1; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; align-items:start; }
+  @media (max-width:680px) { .two { grid-template-columns:1fr; } }
+  .field + .field { margin-top:14px; } .two > .field { margin-top:0; }
+  fieldset { border:0; padding:0; margin:14px 0 0; min-width:0; } fieldset:disabled { opacity:.55; }
+
+  .steps { display:flex; gap:6px; margin:0 0 14px; padding:0; list-style:none; }
+  .steps li { flex:1; }
+  .steps button { width:100%; background:#eef1f5; color:var(--muted); border:0; border-bottom:3px solid transparent; padding:8px 4px; border-radius:7px 7px 0 0; font-weight:600; font-size:14px; }
+  .steps button[aria-current=step] { background:#e8f0fe; color:#174ea6; border-bottom-color:var(--accent); }
+  .steps button:disabled { opacity:.6; cursor:not-allowed; }
+  .foot { display:flex; justify-content:space-between; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+
+  .imgrow { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .imgrow input { flex:1; min-width:0; } .imgrow select { width:88px; flex:none; }
+  .thumb { width:40px; height:40px; object-fit:cover; border-radius:6px; border:1px solid var(--line); background:#eef0f3; flex:none; }
+  img.thumb:not([src]) { display:none; } img.thumb.bad { border:2px solid var(--err); }
+  .x { background:none; border:0; color:var(--err); font-size:20px; padding:0 4px; }
+  .have { display:flex; gap:10px; align-items:center; justify-content:space-between; background:var(--okbg); color:var(--ok); border-radius:7px; padding:7px 10px; font-size:14px; }
+  .have button { background:none; border:0; color:var(--ok); text-decoration:underline; padding:0; white-space:nowrap; font-size:13px; }
+  .box { border-radius:8px; padding:10px 12px; margin:0 0 12px; font-size:14px; }
+  .box.ok { background:var(--okbg); color:var(--ok); } .box.warn { background:var(--warnbg); color:var(--warn); } .box.err { background:var(--errbg); color:var(--err); }
+  .box ul { margin:4px 0 0; padding-left:18px; }
+  #lookMsg .box, #sizeMsg .box, #sendMsg .box { margin:10px 0 0; }
+  .info { margin-top:8px; font-size:14px; } .info b { font-weight:600; }
+  .mode { display:inline-block; padding:2px 10px; border-radius:12px; font-size:13px; font-weight:600; margin-right:6px; }
+  .mode.new { background:#e8f0fe; color:#174ea6; } .mode.old { background:#f3e8fd; color:#6b21a8; }
+  .tablewrap { overflow-x:auto; margin:8px 0; }
+  table.size { border-collapse:collapse; font-size:13px; }
+  table.size th { background:#eef0f3; font-weight:600; padding:5px; white-space:nowrap; border:1px solid var(--line); }
+  table.size td { border:1px solid var(--line); padding:0; }
+  table.size input { width:62px; border:0; padding:6px 5px; font:inherit; text-align:center; }
+  table.size td:first-child input { width:52px; font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips label { font-weight:400; margin:0; display:flex; gap:5px; align-items:center; border:1px solid var(--line); padding:3px 10px; border-radius:20px; }
+  .check { font-weight:400; display:flex; gap:6px; align-items:center; margin-top:2px; }
+  details summary { cursor:pointer; color:var(--accent); font-size:14px; }
+
+  .tools { display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap; } .tools input { max-width:280px; }
+  .bots { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:8px; }
+  .bot { border:1px solid var(--line); border-left:4px solid var(--ok); border-radius:7px; padding:6px 10px; display:flex; align-items:center; gap:8px; min-height:46px; }
+  .bot.off { border-left-color:var(--err); background:var(--errbg); } .bot.owner { border-left-color:#9aa4b2; background:#f3f4f6; color:var(--muted); }
+  .bot div { flex:1; min-width:0; } .bot b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:14px; }
+  .bot span { font-size:12px; color:var(--muted); display:block; } .bot.off span { color:var(--err); }
+
+  .filters { display:flex; gap:6px; flex-wrap:wrap; }
+  .filters button { background:#fff; border:1px solid var(--line); border-radius:16px; padding:4px 12px; font-size:13px; color:var(--ink); }
+  .filters button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .rec { border-bottom:1px solid var(--line); padding:8px 0; display:grid; grid-template-columns:48px 1fr auto; gap:2px 10px; align-items:start; font-size:14px; }
+  .rec:last-child { border:0; } .rec .id { color:var(--muted); } .rec .note { grid-column:2 / -1; white-space:pre-line; font-size:13px; color:var(--err); }
+  .rec .act { grid-column:2 / -1; display:flex; gap:8px; margin-top:4px; }
+  .st { padding:2px 8px; border-radius:10px; font-size:12px; white-space:nowrap; background:#eef0f3; color:var(--muted); }
+  .st.cho_duyet, .st.dang_kiem, .st.dang_ghi { background:var(--warnbg); color:var(--warn); } .st.da_duyet { background:var(--okbg); color:var(--ok); }
+  .st.can_sua, .st.tu_choi { background:var(--errbg); color:var(--err); }
+  dialog { border:0; border-radius:10px; padding:18px; width:min(440px, 92vw); } dialog::backdrop { background:rgba(0,0,0,.5); }
+  dialog h2 { font-size:16px; margin:0 0 8px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top"><h1>Khai báo sản phẩm cho bot</h1>
+    <span class="who hidden" id="whoBox"><span id="who"></span><button id="logout">Đăng xuất</button></span></div>
+  <div class="wrap tabs hidden" id="tabs" role="tablist">
+    <button role="tab" data-tab="bot">Bật / tắt bot</button>
+    <button role="tab" data-tab="khai">Khai báo</button>
+    <button role="tab" data-tab="ganday"><span class="long">Khai báo&nbsp;</span>gần đây<span class="badge hidden" id="fixCount"></span></button>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="loginView" class="card hidden" style="max-width:420px;margin:30px auto">
+  <label for="lgName">Tên của bạn</label><input id="lgName" type="text" autocomplete="name">
+  <div id="lgMsg" style="margin-top:10px"></div>
+  <p style="margin:12px 0 0"><button class="btn" id="lgBtn">Vào trang khai báo</button></p>
+</section>
+
+<!-- ============ BẬT / TẮT BOT ============ -->
+<section id="tab-bot" class="card hidden" role="tabpanel">
+  <div id="botMsg"></div>
+  <div class="tools"><input type="search" id="botFind" placeholder="Tìm page…" aria-label="Tìm page"><span class="hint" id="botCount"></span></div>
+  <div class="bots" id="bots"></div>
+</section>
+
+<!-- ============ KHAI BÁO ============ -->
+<section id="tab-khai" class="hidden" role="tabpanel">
+  <div id="fixBox"></div>
+  <div class="card">
+    <ol class="steps" id="steps">
+      <li><button data-step="1">1. Sản phẩm</button></li>
+      <li><button data-step="2">2. Ảnh</button></li>
+      <li><button data-step="3">3. Bảng size</button></li>
+    </ol>
+
+    <div data-panel="1">
+      <div class="two">
+        <div class="field"><label for="page">Page</label><select id="page"></select></div>
+        <div class="field"><label for="code">Mã sản phẩm <span class="hint">(vd SM2377)</span></label>
+          <div class="row"><input id="code" type="text" class="grow" autocapitalize="characters"><button class="btn ghost" id="lookBtn">Kiểm tra mã</button></div></div>
+      </div>
+      <div id="lookMsg"></div>
+      <div id="infoBox" class="info hidden"></div>
+      <fieldset id="rest" disabled>
+        <div class="two">
+          <div class="field"><label for="posts">Link bài viết / reel <span class="hint">(mỗi dòng 1 link hoặc ID)</span></label>
+            <textarea id="posts" placeholder="https://www.facebook.com/reel/1234567890123456"></textarea>
+            <span class="hint">Link "pfbid…" không dùng được: bấm vào giờ đăng của bài để lấy link có số.</span></div>
+          <div class="field"><label for="price">Giá bán 1 cái (baht)</label><input id="price" type="number" min="1" step="1">
+            <details style="margin-top:10px"><summary>Thêm ID quảng cáo (không bắt buộc)</summary>
+              <textarea id="ads" style="margin-top:6px;min-height:40px" placeholder="Mỗi dòng 1 ID" aria-label="ID quảng cáo"></textarea></details></div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div data-panel="2" class="hidden">
+      <p class="hint" style="margin:0 0 10px">Tải ảnh lên Pancake trước, rồi dán link ảnh Pancake vào từng ô.</p>
+      <div class="two">
+        <div>
+          <div class="field"><span class="lb">Ảnh từng màu <span class="hint">(chọn đúng màu cho mỗi ảnh)</span></span>
+            <div id="colorRows"></div><button class="btn small ghost" id="addColor">+ Thêm ảnh màu</button></div>
+          <div class="field"><label for="combined">Ảnh tổng hợp các màu</label>
+            <div class="imgrow"><img class="thumb" alt=""><input id="combined" type="text" placeholder="https://content.pancake.vn/…"></div>
+            <label class="check"><input type="checkbox" id="quoteCombined" checked> Báo giá bằng ảnh tổng hợp</label></div>
+        </div>
+        <div>
+          <div class="field"><label for="back">Ảnh mặt sau</label>
+            <div class="have hidden" data-have="back"><span>✓ Page này đã có, không cần khai</span><button type="button">Đổi ảnh khác</button></div>
+            <div data-need="back"><div class="imgrow"><img class="thumb" alt=""><input id="back" type="text" placeholder="https://content.pancake.vn/…"></div></div></div>
+          <div class="field"><span class="lb">Ảnh feedback của khách</span>
+            <div class="have hidden" data-have="feedback"><span>✓ Page này đã có, không cần khai</span><button type="button">Đổi ảnh khác</button></div>
+            <div data-need="feedback"><div id="fbRows"></div><button class="btn small ghost" id="addFb">+ Thêm ảnh feedback</button></div></div>
+          <div class="field"><span class="lb">Màu bán chạy <span class="hint">(không bắt buộc)</span></span>
+            <div class="have hidden" data-have="best"><span>✓ Mã này đã có, không cần khai</span></div>
+            <div data-need="best"><div class="chips" id="best"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div data-panel="3" class="hidden">
+      <div class="two">
+        <div class="field"><label for="sizeInfo">Ảnh bảng size lấy thông tin <span class="hint">(AI đọc thành số)</span></label>
+          <div class="have hidden" data-have="size"><span>✓ Page này đã có số đo, không cần khai</span><button type="button">Khai bảng mới</button></div>
+          <div data-need="size"><div class="imgrow"><img class="thumb" alt=""><input id="sizeInfo" type="text" placeholder="https://content.pancake.vn/…"><button class="btn small" id="readBtn">Đọc số</button></div></div></div>
+        <div class="field"><label for="sizeSend">Ảnh bảng size gửi khách</label>
+          <div class="have hidden" data-have="size_send"><span>✓ Page này đã có, không cần khai</span><button type="button">Đổi ảnh khác</button></div>
+          <div data-need="size_send"><div class="imgrow"><img class="thumb" alt=""><input id="sizeSend" type="text" placeholder="https://content.pancake.vn/…"></div></div></div>
+      </div>
+      <p class="hint" data-need="size" style="margin:10px 0 0">Bảng size cần đủ: chiều cao, cân nặng. Áo thêm: vòng ngực, rộng vai, dài áo, dài tay. Quần thêm: vòng eo, dài quần, rộng ống. Váy thêm: vòng ngực, dài váy, dài tay.</p>
+      <div id="sizeMsg"></div>
+      <div id="sizeBox" class="hidden">
+        <div class="tablewrap"><table class="size" id="sizeTable"></table></div>
+        <div class="row"><button class="btn small ghost" id="addRow">+ Thêm size</button>
+          <select id="unit" style="width:90px" aria-label="Đơn vị"><option value="inch">inch</option><option value="cm">cm</option></select>
+          <span class="hint">So lại từng số với ảnh, sửa ngay trong bảng.</span></div>
+      </div>
+    </div>
+
+    <div id="sendMsg"></div>
+    <div class="foot"><button class="btn ghost" id="prevBtn">Quay lại</button>
+      <button class="btn" id="nextBtn">Tiếp tục</button><button class="btn hidden" id="sendBtn">Gửi khai báo</button></div>
+  </div>
+</section>
+
+<!-- ============ GẦN ĐÂY ============ -->
+<section id="tab-ganday" class="card hidden" role="tabpanel">
+  <div id="recMsg"></div>
+  <div class="tools"><div class="filters" id="filters">
+    <button data-f="">Tất cả</button><button data-f="can_sua">Cần sửa</button><button data-f="cho">Đang chờ</button><button data-f="da_duyet">Đã duyệt</button></div></div>
+  <div id="recent"></div>
+  <p class="hidden" id="moreBox" style="margin:10px 0 0"><button class="btn small ghost" id="moreBtn">Xem thêm</button></p>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog">
+  <h2 id="dlgTitle"></h2>
+  <label for="dlgText">Vì sao bạn cho là khai đúng?</label>
+  <textarea id="dlgText" placeholder="Ví dụ: giá khuyến mãi riêng của page này"></textarea>
+  <p class="hint">Chủ shop sẽ xem lý do và quyết định.</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="">Đóng</button><button class="btn" value="ok">Gửi cho chủ shop</button></div>
+</form></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const all = (sel, root = document) => [...root.querySelectorAll(sel)];
+const COLS = [["size","Size"],["chieu_cao_min","Cao min"],["chieu_cao_max","Cao max"],["can_nang_min","Nặng min"],
+  ["can_nang_max","Nặng max"],["vong_nguc","Vòng ngực"],["vong_eo","Vòng eo"],["vong_hong","Vòng hông"],["dai_ao","Dài áo"],
+  ["rong_vai","Rộng vai"],["dai_tay","Dài tay"],["dai_quan","Dài quần"],["rong_ong_quan","Rộng ống"],["dai_vay","Dài váy"]];
+const STATUS = {cho_duyet:"Chờ chủ shop duyệt", da_duyet:"Đã duyệt", tu_choi:"Từ chối", dang_kiem:"Đang kiểm tra", dang_ghi:"Đang lưu", can_sua:"Cần sửa", thay_the:"Đã gửi lại"};
+const WAITING = ["cho_duyet", "dang_kiem", "dang_ghi"];
+let info = null, sizeNote = "", replaces = null, step = 1, bots = [], recents = [], recFilter = "", recMax = 10;
+
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function box(el, kind, title, items){
+  el.innerHTML = `<div class="box ${kind}">${esc(title)}${items && items.length ? "<ul>"+items.map(i=>`<li>${esc(i)}</li>`).join("")+"</ul>" : ""}</div>`;
+}
+async function api(path, opts={}){
+  const r = await fetch(path, {...opts, headers:{"Content-Type":"application/json","X-Token":localStorage.kb_token||""}});
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401 && path !== "/khai-bao/api/dang-nhap") { localStorage.removeItem("kb_token"); show(); }
+  if (!r.ok) throw new Error((d && d.detail) || `Lỗi máy chủ (${r.status})`);
+  return d;
+}
+
+/* ---------- đăng nhập, tab ---------- */
+function show(){
+  const logged = !!localStorage.kb_token;
+  $("loginView").classList.toggle("hidden", logged);
+  $("whoBox").classList.toggle("hidden", !logged); $("tabs").classList.toggle("hidden", !logged);
+  if (!logged) return all("[role=tabpanel]").forEach(p => p.classList.add("hidden"));
+  $("who").textContent = localStorage.kb_name;
+  openTab({bot:"bot", ganday:"ganday"}[location.hash.slice(1)] || "khai");
+  loadPages().then(openFromLink); if (location.hash !== "#ganday") loadRecent();
+}
+function openTab(name){
+  all("[role=tabpanel]").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
+  all("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
+  history.replaceState(null, "", location.pathname + location.search + "#" + name);
+  if (name === "bot") loadBots();
+  if (name === "ganday") loadRecent();
+  window.scrollTo(0, 0);
+}
+all("#tabs button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+$("lgBtn").onclick = async () => {
+  try {
+    const d = await api("/khai-bao/api/dang-nhap", {method:"POST", body:JSON.stringify({name:$("lgName").value})});
+    localStorage.kb_token = d.token; localStorage.kb_name = d.name; $("lgMsg").innerHTML = ""; show();
+  } catch(e) { box($("lgMsg"), "err", e.message); }
+};
+$("lgName").addEventListener("keydown", e => { if (e.key === "Enter") $("lgBtn").click(); });
+$("logout").onclick = () => { localStorage.removeItem("kb_token"); show(); };
+let linkDone = false;
+function openFromLink(){   // nút trong tin Telegram: ?sua=ID hoặc ?dung=ID
+  const q = new URLSearchParams(location.search);
+  if (linkDone || !(q.get("sua") || q.get("dung"))) return;
+  linkDone = true;
+  history.replaceState(null, "", location.pathname + location.hash);
+  if (q.get("sua")) startFix(+q.get("sua")); else { openTab("ganday"); dispute(+q.get("dung")); }
+}
+
+/* ---------- bật / tắt bot ---------- */
+async function loadBots(){
+  try { bots = await api("/khai-bao/api/bot"); renderBots(); } catch(e) { box($("botMsg"), "err", e.message); }
+}
+function renderBots(){
+  const key = $("botFind").value.trim().toLowerCase();
+  const rank = r => !r.owner_on ? 2 : r.running ? 1 : 0;      // page đang tắt lên đầu cho dễ thấy
+  const rows = bots.filter(r => !key || (r.ten_page + r.page_id).toLowerCase().includes(key)).sort((a, b) => rank(a) - rank(b));
+  $("botCount").textContent = `${bots.filter(r => r.running).length} page đang chạy, ${bots.filter(r => r.owner_on && !r.running).length} page đang tắt`;
+  $("bots").innerHTML = rows.map(r => `<div class="bot ${!r.owner_on ? "owner" : r.running ? "" : "off"}">
+    <div><b title="${esc(r.ten_page)}">${esc(r.ten_page)}</b><span>${!r.owner_on ? "Chủ shop đang tắt" : r.running ? "Đang chạy" : esc(r.note || "Đang tắt")}</span></div>
+    ${!r.owner_on ? "" : r.running ? `<button class="btn small danger" data-id="${esc(r.page_id)}">Tắt bot</button>` : `<button class="btn small" data-id="${esc(r.page_id)}">Bật lại</button>`}</div>`).join("")
+    || `<p class="hint">Không có page nào khớp.</p>`;
+  all("button", $("bots")).forEach(b => b.onclick = () => toggleBot(b));
+}
+$("botFind").oninput = renderBots;
+async function toggleBot(b){
+  const r = bots.find(x => x.page_id === b.dataset.id), on = !r.running;
+  if (!confirm(`${on ? "BẬT LẠI" : "TẮT"} bot ở page ${r.ten_page}?`)) return;
+  b.disabled = true; $("botMsg").innerHTML = "";
+  try {
+    await api("/khai-bao/api/bot", {method:"POST", body:JSON.stringify({page_id:r.page_id, on})});
+    box($("botMsg"), "ok", `Đã ${on ? "bật lại" : "tắt"} bot ở page ${r.ten_page}.`);
+  } catch(e) { box($("botMsg"), "err", e.message); }
+  loadBots();
+}
+
+/* ---------- khai báo: các bước ---------- */
+function goStep(n){
+  step = n;
+  all("[data-panel]").forEach(p => p.classList.toggle("hidden", +p.dataset.panel !== n));
+  all("#steps button").forEach(b => { b.disabled = +b.dataset.step > 1 && !ready(); +b.dataset.step === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
+  $("prevBtn").style.visibility = n > 1 ? "" : "hidden";
+  $("nextBtn").classList.toggle("hidden", n === 3); $("sendBtn").classList.toggle("hidden", n !== 3);
+  $("nextBtn").disabled = !ready();
+}
+function ready(){ return !!info && !$("rest").disabled; }
+function setReady(on){ $("rest").disabled = !on; goStep(on ? step : 1); }
+function manyColors(){ return new Set(all("#colorRows .imgrow").filter(d => d.querySelector("input").value.trim()).map(d => d.querySelector("select").value)).size !== 1; }
+function missing(n){
+  if (n === 1) return [!(+$("price").value > 0) && "Giá bán", !$("posts").value.trim() && !$("ads").value.trim() && "Link bài viết"];
+  if (n === 2) return [!all("#colorRows .imgrow").some(d => d.querySelector("input").value.trim()) && "Ảnh từng màu",
+    all("#colorRows .imgrow").some(d => d.querySelector("input").value.trim() && !d.querySelector("select").value) && "Chọn màu cho từng ảnh",
+    !$("combined").value.trim() && manyColors() && "Ảnh tổng hợp các màu"];
+  return [];
+}
+function next(n){
+  const miss = missing(step).filter(Boolean); $("sendMsg").innerHTML = "";
+  if (n > step && miss.length) return box($("sendMsg"), "err", "Còn thiếu:", miss);
+  goStep(n);
+}
+all("#steps button").forEach(b => b.onclick = () => next(+b.dataset.step));
+$("nextBtn").onclick = () => next(step + 1);
+$("prevBtn").onclick = () => next(step - 1);
+
+async function loadPages(){
+  try {
+    const pages = await api("/khai-bao/api/pages"), keep = $("page").value || localStorage.kb_page;
+    $("page").innerHTML = pages.map(p => `<option value="${esc(p.page_id)}">${esc(p.ten_page)} (${esc(p.page_id)})</option>`).join("");
+    if (keep && pages.some(p => p.page_id === keep)) $("page").value = keep;
+  } catch(e) { box($("lookMsg"), "err", e.message); }
+}
+$("page").onchange = () => { localStorage.kb_page = $("page").value; if (info) $("lookBtn").onclick(); };
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("lookBtn").click(); });
+$("code").addEventListener("input", () => { info = null; setReady(false); $("infoBox").classList.add("hidden"); });
+
+$("lookBtn").onclick = async () => {
+  $("lookMsg").innerHTML = ""; setReady(false); $("infoBox").classList.add("hidden");
+  try {
+    info = await api(`/khai-bao/api/ma?page_id=${encodeURIComponent($("page").value)}&code=${encodeURIComponent($("code").value)}`);
+  } catch(e) { info = null; return box($("lookMsg"), "err", e.message); }
+  $("infoBox").innerHTML = `<span class="mode ${info.is_new ? "new" : "old"}">${info.is_new ? "Mã mới" : "Mã đã có"}</span>
+    <b>${esc(info.ma_sp)}</b> · Màu ${esc(info.colors.join(", ") || "—")} · Size ${esc(info.sizes.join(", ") || "—")} · POS ${info.pos_price} baht
+    ${!info.is_new && !info.on_page ? `<br><span class="hint">Mã chưa bán trên page này, duyệt xong sẽ được thêm vào page.</span>` : ""}`;
+  $("infoBox").classList.remove("hidden");
+  applyHave(info.have || {});
+  if (info.is_new && !info.note_ok) {
+    return box($("lookMsg"), "err", "Mã mới nhưng trên POS chưa có MÔ TẢ SẢN PHẨM. Bổ sung mô tả trên POS trước rồi bấm Kiểm tra mã lại.");
+  }
+  if (!$("price").value) $("price").value = info.current_price ?? info.pos_price;
+  all("#colorRows select").forEach(fillColors);
+  if (!all("#colorRows .imgrow").length) info.colors.forEach(c => addColorRow("", c));
+  $("best").innerHTML = info.colors.map(c => `<label><input type="checkbox" value="${esc(c)}" ${info.best_colors.includes(c)?"checked":""}> ${esc(c)}</label>`).join("");
+  setReady(true);
+};
+/* phần page đã có → thu gọn, bấm "Đổi…" mới mở ra */
+function applyHave(have){
+  all("[data-have]").forEach(el => el.classList.toggle("hidden", !have[el.dataset.have]));
+  all("[data-need]").forEach(el => el.classList.toggle("hidden", !!have[el.dataset.need]));
+}
+function openNeed(key){
+  all(`[data-have="${key}"]`).forEach(el => el.classList.add("hidden"));
+  all(`[data-need="${key}"]`).forEach(el => el.classList.remove("hidden"));
+}
+all("[data-have] button").forEach(b => b.onclick = () => openNeed(b.parentElement.dataset.have));
+
+function bindThumb(input){
+  const img = input.parentElement.querySelector("img.thumb");
+  const upd = () => { const u = input.value.trim(); img.classList.remove("bad");
+    if (/^https?:\/\//.test(u)) img.src = u; else img.removeAttribute("src"); };
+  img.onerror = () => img.classList.add("bad");
+  input.addEventListener("input", upd); upd();
+}
+function fillColors(sel){
+  const cur = sel.value || sel.dataset.want || "";
+  sel.innerHTML = `<option value="">Màu</option>` + (info ? info.colors : []).map(c => `<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("");
+}
+function addColorRow(url="", color=""){
+  const d = document.createElement("div"); d.className = "imgrow";
+  d.innerHTML = `<img class="thumb" alt=""><input type="text" placeholder="Link ảnh màu" aria-label="Link ảnh màu"><select data-want="${esc(color)}" aria-label="Màu"></select><button class="x" title="Xóa" aria-label="Xóa">×</button>`;
+  d.querySelector("input").value = url; fillColors(d.querySelector("select"));
+  d.querySelector(".x").onclick = () => d.remove();
+  $("colorRows").appendChild(d); bindThumb(d.querySelector("input"));
+}
+function addFbRow(url=""){
+  const d = document.createElement("div"); d.className = "imgrow";
+  d.innerHTML = `<img class="thumb" alt=""><input type="text" placeholder="Link ảnh feedback" aria-label="Link ảnh feedback"><button class="x" title="Xóa" aria-label="Xóa">×</button>`;
+  d.querySelector("input").value = url; d.querySelector(".x").onclick = () => d.remove();
+  $("fbRows").appendChild(d); bindThumb(d.querySelector("input"));
+}
+$("addColor").onclick = () => addColorRow();
+$("addFb").onclick = () => addFbRow();
+["sizeInfo","sizeSend","combined","back"].forEach(id => bindThumb($(id)));
+addFbRow();
+
+function renderSize(rows){
+  $("sizeTable").innerHTML = "<tr>" + COLS.map(c => `<th>${c[1]}</th>`).join("") + "<th></th></tr>";
+  rows.forEach(r => addSizeRow(r));
+  $("sizeBox").classList.remove("hidden");
+}
+function addSizeRow(r={}){
+  const tr = document.createElement("tr");
+  tr.innerHTML = COLS.map(c => `<td><input data-k="${c[0]}" aria-label="${c[1]}" value="${esc(r[c[0]]||"")}"></td>`).join("") + `<td><button class="x" title="Xóa" aria-label="Xóa">×</button></td>`;
+  tr.querySelector(".x").onclick = () => tr.remove();
+  $("sizeTable").appendChild(tr);
+}
+$("addRow").onclick = () => addSizeRow();
+$("readBtn").onclick = async () => {
+  const b = $("readBtn"); b.disabled = true; b.textContent = "Đang đọc…"; $("sizeMsg").innerHTML = "";
+  try {
+    const d = await api("/khai-bao/api/doc-bang-size", {method:"POST", body:JSON.stringify({url:$("sizeInfo").value, loai:info && info.loai})});
+    $("unit").value = d.don_vi || "inch"; sizeNote = d.ghi_chu || ""; renderSize(d.rows || []);
+    box($("sizeMsg"), d.ghi_chu ? "warn" : "ok", d.ghi_chu ? "AI ghi chú: " + d.ghi_chu : "Đã đọc xong, so lại từng số với ảnh.");
+  } catch(e) { box($("sizeMsg"), "err", e.message); }
+  b.disabled = false; b.textContent = "Đọc số";
+};
+
+function collect(confirm){
+  const rows = all("#sizeTable tr").slice(1).map(tr => { const o = {}; all("input", tr).forEach(i => o[i.dataset.k] = i.value.trim()); return o; });
+  return {
+    page_id: $("page").value, code: $("code").value, price: $("price").value, posts: $("posts").value, ads: $("ads").value,
+    size_unit: $("unit").value, size_rows: rows, size_note: sizeNote, quote_combined: $("quoteCombined").checked,
+    best_colors: all("#best input:checked").map(i => i.value),
+    images: {
+      size_info: $("sizeInfo").value.trim(), size_send: $("sizeSend").value.trim(), combined: $("combined").value.trim(), back: $("back").value.trim(),
+      colors: all("#colorRows .imgrow").map(d => ({url:d.querySelector("input").value.trim(), color:d.querySelector("select").value})).filter(c => c.url),
+      feedback: all("#fbRows input").map(i => i.value.trim()).filter(Boolean),
+    },
+    confirm, replaces,
+  };
+}
+async function send(confirm){
+  const b = $("sendBtn"); b.disabled = true; b.textContent = "Đang tải ảnh…"; $("sendMsg").innerHTML = "";
+  try {
+    const d = await api("/khai-bao/api/gui", {method:"POST", body:JSON.stringify(collect(confirm))});
+    if (d.ok) {
+      resetForm(); loadRecent();
+      box($("fixBox"), "ok", `Đã gửi khai báo #${d.id}. Agent đang kiểm tra, có kết quả sau 1–2 phút ở tab Gần đây và nhóm Telegram.`);
+      watchResult(d.id);
+    } else if (d.errors.length) {
+      box($("sendMsg"), "err", "Chưa gửi được, sửa các lỗi sau:", d.errors.concat(d.warnings.map(w => "Lưu ý: " + w)));
+    } else {
+      $("sendMsg").innerHTML = `<div class="box warn">Vài điểm cần lưu ý:<ul>${d.warnings.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>
+        <p style="margin:8px 0 0"><button class="btn small" id="forceBtn">Vẫn gửi</button> <span class="hint">hoặc bổ sung rồi gửi lại</span></p></div>`;
+      $("forceBtn").onclick = () => send(true);
+    }
+  } catch(e) { box($("sendMsg"), "err", e.message); }
+  b.disabled = false; b.textContent = "Gửi khai báo";
+}
+$("sendBtn").onclick = () => send(false);
+function resetForm(){
+  ["code","price","posts","ads","sizeInfo","sizeSend","combined","back"].forEach(id => { $(id).value = ""; $(id).dispatchEvent(new Event("input")); });
+  ["colorRows","fbRows","best","sizeTable","sizeMsg","sendMsg","lookMsg","fixBox"].forEach(id => $(id).innerHTML = "");
+  addFbRow(); applyHave({}); $("sizeBox").classList.add("hidden"); $("infoBox").classList.add("hidden");
+  sizeNote = ""; info = null; replaces = null; setReady(false); window.scrollTo(0, 0);
+}
+
+/* ---------- gần đây, sửa lại, khiếu nại ---------- */
+async function loadRecent(){
+  try { recents = await api("/khai-bao/api/gan-day"); renderRecent(); } catch(e) { box($("recMsg"), "err", e.message); }
+}
+function renderRecent(){
+  const n = recents.filter(r => r.status === "can_sua").length;
+  $("fixCount").textContent = n; $("fixCount").classList.toggle("hidden", !n);
+  all("#filters button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === recFilter));
+  const rows = recents.filter(r => !recFilter || r.status === recFilter || (recFilter === "cho" && WAITING.includes(r.status)));
+  $("recent").innerHTML = rows.slice(0, recMax).map(r => {
+    const bad = r.status === "tu_choi" || r.status === "can_sua";
+    const at = new Date(r.at).toLocaleString("vi-VN", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    return `<div class="rec"><span class="id">#${r.id}</span><span><b>${esc(r.ma_sp)}</b> · ${esc(r.ten_page)}<br><span class="hint">${esc(r.staff)} · ${esc(at)}</span></span>
+      <span class="st ${r.status}">${STATUS[r.status]||r.status}</span>
+      ${bad && r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
+      ${r.status === "can_sua" ? `<div class="act"><button class="btn small" onclick="startFix(${r.id})">Sửa lại</button><button class="btn small ghost" onclick="dispute(${r.id})">Tôi khai đúng</button></div>` : ""}</div>`;
+  }).join("") || `<p class="hint">Không có khai báo nào.</p>`;
+  $("moreBox").classList.toggle("hidden", rows.length <= recMax);
+}
+all("#filters button").forEach(b => b.onclick = () => { recFilter = b.dataset.f; recMax = 10; renderRecent(); });
+$("moreBtn").onclick = () => { recMax += 10; renderRecent(); };
+
+async function startFix(id){
+  openTab("khai");
+  let s;
+  try { s = await api(`/khai-bao/api/sua/${id}`); } catch(e) { return box($("fixBox"), "err", e.message); }
+  if (s.status !== "can_sua") return box($("fixBox"), "warn", `Khai báo #${id} không cần sửa nữa (${STATUS[s.status]||s.status}).`);
+  resetForm();
+  box($("fixBox"), "err", `Đang sửa khai báo #${id} (${s.ma_sp}). Cần sửa:`, s.loi);
+  $("page").value = s.page_id; $("code").value = s.ma_sp; $("price").value = s.price;
+  const im = s.images;
+  await $("lookBtn").onclick();
+  if (!info) return;
+  replaces = id;
+  $("colorRows").innerHTML = ""; (im.colors || []).forEach(c => addColorRow(c.url, c.color));
+  $("posts").value = (s.post_ids || []).join("\n"); $("ads").value = (s.ad_ids || []).join("\n");
+  [["sizeInfo","size_info"],["sizeSend","size_send"],["combined","combined"],["back","back"]].forEach(([el, k]) => {
+    $(el).value = im[k] || ""; $(el).dispatchEvent(new Event("input")); });
+  $("fbRows").innerHTML = ""; (im.feedback || []).forEach(u => addFbRow(u)); addFbRow();
+  $("unit").value = s.size_unit || "inch"; sizeNote = s.size_note || ""; $("quoteCombined").checked = !!s.quote_combined;
+  const hasRows = (s.size_rows || []).length > 0, hasFb = (im.feedback || []).some(Boolean);
+  if (hasRows) renderSize(s.size_rows);
+  Object.entries({size: hasRows || im.size_info, size_send: im.size_send, back: im.back, feedback: hasFb}).forEach(([k, v]) => v && openNeed(k));
+  all("#best input").forEach(i => i.checked = (s.best_colors || []).includes(i.value));
+}
+function dispute(id){
+  $("dlgTitle").textContent = `Khai báo #${id}`; $("dlgText").value = ""; $("dlg").returnValue = "";
+  $("dlg").onclose = async () => {
+    if ($("dlg").returnValue !== "ok") return;
+    try {
+      await api(`/khai-bao/api/khieu-nai/${id}`, {method:"POST", body:JSON.stringify({reason:$("dlgText").value})});
+      box($("recMsg"), "ok", `Đã chuyển khai báo #${id} cho chủ shop quyết định.`); loadRecent();
+    } catch(e) { box($("recMsg"), "err", e.message); }
+  };
+  $("dlg").showModal(); $("dlgText").focus();
+}
+async function watchResult(id){
+  for (let i = 0; i < 24; i++) {
+    await new Promise(r => setTimeout(r, 10000));
+    if (!localStorage.kb_token) return;
+    await loadRecent();
+    const r = recents.find(x => x.id === id);
+    if (!r || r.status === "dang_kiem" || r.status === "dang_ghi") continue;
+    if (replaces || info) return;                       // nhân viên đang khai cái khác, không ghi đè thông báo
+    if (r.status === "da_duyet") box($("fixBox"), "ok", `Khai báo #${id} đã được duyệt, bot dùng từ bây giờ.`);
+    else if (r.status === "can_sua") box($("fixBox"), "err", `Khai báo #${id} cần sửa. Mở tab Gần đây, bấm "Sửa lại":`, r.note.split("\n"));
+    else box($("fixBox"), "warn", `Khai báo #${id}: ${STATUS[r.status]||r.status}`);
+    return;
+  }
+}
+goStep(1);
+show();
+</script>
+</body>
+</html>
