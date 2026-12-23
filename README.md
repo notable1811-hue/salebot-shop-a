@@ -11,7 +11,7 @@ Tài liệu này dành cho **người mới hoàn toàn**: chưa từng dùng Cl
 | Bước | Việc | Thời gian |
 |---|---|---|
 | 0 | Chuẩn bị tài khoản | 30 phút |
-| 1 | Cài Claude Code trên máy tính | 20 phút |
+| 1 | Cài ứng dụng Claude trên máy tính | 15 phút |
 | 2 | Lấy code bot về máy | 5 phút |
 | 3 | Nhờ Claude Code dẫn đường | 1 phút |
 | 4 | Thuê máy chủ (VPS) và tên miền | 30 phút |
@@ -40,39 +40,45 @@ Tài liệu này dành cho **người mới hoàn toàn**: chưa từng dùng Cl
 
 ---
 
-## Bước 1: Cài Claude Code trên máy tính
+## Bước 1: Cài ứng dụng Claude trên máy tính
 
-Máy cần Windows 10 trở lên, RAM từ 4 GB.
+Dùng **ứng dụng Claude cho Windows** (Claude Desktop). Ứng dụng có sẵn Claude Code, không cần mở cửa sổ dòng lệnh. Máy cần Windows 10 trở lên.
 
-1. **Cài Git:** vào https://git-scm.com/download/win, tải bản cài, bấm **Next** đến hết.
-2. **Cài VS Code:** vào https://code.visualstudio.com, tải và cài.
-3. **Cài Claude Code trong VS Code:**
-   - Mở VS Code, bấm biểu tượng **Extensions** (4 ô vuông bên trái) hoặc nhấn `Ctrl+Shift+X`.
-   - Gõ `Claude Code`, chọn bản của **Anthropic**, bấm **Install**.
-   - Bấm biểu tượng Claude (hình ngôi sao màu cam) ở góc phải trên, chọn **Claude.ai subscription**, đăng nhập trong trình duyệt.
-4. **Thử:** trong khung Claude, gõ `xin chào`. Claude trả lời là đã xong.
-
-> Thích dùng cửa sổ dòng lệnh hơn? Mở PowerShell, chạy `irm https://claude.ai/install.ps1 | iex`, mở lại PowerShell rồi gõ `claude`.
+1. **Cài Git:** vào https://git-scm.com/download/win, tải bản cài, bấm **Next** đến hết. Claude cần Git để tải code bot về.
+2. **Cài Claude:** vào https://claude.com/download, tải bản cho Windows, chạy file cài đặt.
+3. Mở **Claude** từ menu Start, đăng nhập tài khoản Claude gói Pro hoặc Max.
+4. Bấm tab **Code** ở đầu thanh bên trái. Nếu thanh chỉ hiện biểu tượng, rê chuột lên từng biểu tượng để xem tên.
+   - Hiện lời mời nâng cấp: tài khoản chưa có gói trả phí.
+   - Hiện lời nhắc đăng nhập: đăng nhập xong thì tắt ứng dụng và mở lại.
 
 ---
 
 ## Bước 2: Lấy code bot về máy
 
-1. Tạo thư mục trống, ví dụ `C:\salebot`.
-2. Trong VS Code: **File → Open Folder** → chọn `C:\salebot`.
-3. Mở terminal: **Terminal → New Terminal**, dán lệnh sau rồi Enter (có dấu chấm ở cuối):
+1. Tạo một thư mục trống, ví dụ `C:\salebot`.
+2. Trong tab **Code**, nhìn hàng nút ngay dưới ô chat:
+   - Nút đầu tiên là chọn môi trường: chọn dòng trên cùng trong nhóm **Local** (chạy trên máy bạn).
+   - Nút bên cạnh là chọn thư mục: bấm **Open folder…** rồi chọn `C:\salebot`.
+3. Ở hàng nút đó có ô chế độ quyền. Chọn **Manual**: Claude hỏi bạn trước mỗi lần sửa file hay chạy lệnh. Đây là chế độ an toàn nhất cho người mới.
+4. Dán vào ô chat:
    ```
-   git clone https://github.com/notable1811-hue/salebot-shop-a.git .
+   Hãy tải code từ https://github.com/notable1811-hue/salebot-shop-a.git vào đúng thư mục này (git clone vào thư mục hiện tại).
    ```
-4. Thấy các file `README.md`, `CLAUDE.md`, thư mục `salebot` hiện bên trái là xong.
+   Claude hỏi cho phép chạy lệnh `git clone` thì bấm cho phép.
+5. Mở thư mục `C:\salebot` trong File Explorer. Thấy file `README.md`, `CLAUDE.md` và thư mục `salebot` là xong.
+6. **Mở một phiên chat mới** trong tab **Code**, vẫn chọn thư mục `C:\salebot`. Claude chỉ đọc hướng dẫn riêng của dự án (`CLAUDE.md`) khi bắt đầu phiên, nên cần phiên mới sau khi đã có code.
 
-> Nếu sau này bạn sẽ sửa code, nên có repo GitHub **riêng tư** của mình. Ở Bước 3, bạn có thể nhờ Claude: "Tạo repo GitHub riêng tư của tôi tên salebot và đẩy code lên".
+> Không cài được Git? Trên trang https://github.com/notable1811-hue/salebot-shop-a bấm nút xanh **Code** → **Download ZIP**, giải nén vào `C:\salebot` (sao cho `README.md` nằm ngay trong `C:\salebot`), rồi làm tiếp từ mục 6.
+>
+> Nếu sau này bạn sẽ sửa code, nên có repo GitHub **riêng tư** của mình. Bạn có thể nhờ Claude: "Tạo repo GitHub riêng tư của tôi tên salebot và đẩy code lên".
+>
+> Dùng VS Code thay cho ứng dụng: cài tiện ích **Claude Code** của Anthropic trong mục Extensions, mở thư mục `C:\salebot`, bấm biểu tượng Claude màu cam. Dùng dòng lệnh: mở PowerShell, chạy `irm https://claude.ai/install.ps1 | iex`, mở lại PowerShell, vào thư mục bằng `cd C:\salebot` rồi gõ `claude`.
 
 ---
 
 ## Bước 3: Nhờ Claude Code dẫn đường
 
-Mở khung Claude trong VS Code, dán câu sau:
+Trong phiên chat mới ở tab **Code** (thư mục `C:\salebot`), dán câu sau:
 
 ```
 Tôi là người mới, không biết lập trình. Hãy đọc README.md và HUONG-DAN-CAI-DAT.md rồi dẫn tôi cài bot từ Bước 4, mỗi lần một bước. Chờ tôi báo xong mới sang bước tiếp.
@@ -91,7 +97,7 @@ Từ đây Claude sẽ dẫn bạn đi tiếp. Các bước 4–9 bên dưới l
 
 Các khoá bí mật chỉ dán vào file `.env` **trên máy chủ**. Lỡ gửi một khoá vào chat thì tạo lại khoá đó ngay.
 
-Trước khi chạy lệnh, Claude Code sẽ hỏi bạn cho phép. Hãy đọc lời giải thích của Claude rồi mới bấm cho phép.
+Ở chế độ **Manual**, trước khi sửa file hay chạy lệnh Claude sẽ hỏi bạn cho phép. Hãy đọc lời giải thích của Claude rồi mới bấm cho phép.
 
 ---
 
@@ -153,7 +159,7 @@ Làm theo [HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md), **mục 3 đến mục 5
 
 ## Bước 9: Vận hành hằng ngày
 
-Mở thư mục `C:\salebot` trong VS Code rồi nhờ Claude. Ví dụ:
+Mở ứng dụng Claude → tab **Code** → thư mục `C:\salebot`, rồi nhờ Claude. Ví dụ:
 
 | Muốn | Nói với Claude |
 |---|---|
